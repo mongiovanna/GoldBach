@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Goldbach">
-<meta name="description" content="Il Gioco di Goldbach – Ideato dal Professore Giancarlo Palomba, realizzato dalla Professoressa Giovanna Montanaro.">
+<meta name="description" content="Il Gioco di Goldbach – Ideato dal Professore Palombo Giancarlo, realizzato dalla Professoressa Montanaro Giovanna.">
 <title>Il Gioco di Goldbach</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f472b6'/%3E%3Cstop offset='1' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3Ep+q%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%236366f1'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3Ep+q%3C/text%3E%3C/svg%3E">
@@ -370,7 +370,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
       </div>
     </section>
 
-    <p class="foot" id="credits">Ideato dal Professore Giancarlo Palomba 5<sup>a</sup>D 2024/25<br>Realizzato dalla Professoressa Giovanna Montanaro 3<sup>a</sup>B 2026/27</p>
+    <p class="foot" id="credits">Ideato dal Professore Palombo Giancarlo - 5<sup>a</sup>D 2024/25<br>Realizzato dalla Professoressa Montanaro Giovanna - 3<sup>a</sup>B 2026/27</p>
   </main>
 
   <nav class="tabbar" role="tablist" aria-label="Navigazione">
@@ -401,8 +401,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
   var root = document.getElementById("gb");
   function $(id){ return document.getElementById(id); }
 
-  /* ---------- Matematica ----------
-     Giocatore 0 (tu / Giocatore 1) punta allo 0, giocatore 1 (App / Giocatore 2) punta al 2.
+  /* Giocatore 0 (tu / Giocatore 1) punta allo 0, giocatore 1 (App / Giocatore 2) punta al 2.
      La partita finisce quando la differenza vale 0 o 2, chiunque abbia mosso. */
   var MAX = 10000;
   var isP = new Uint8Array(MAX + 1);
@@ -411,13 +410,11 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     for (i = 2; i <= MAX; i++) isP[i] = 1;
     for (i = 2; i * i <= MAX; i++) if (isP[i]) for (j = i * i; j <= MAX; j += i) isP[j] = 0;
   })();
-  // zW[n]: chi punta allo 0, se deve muovere su n, ha strategia vincente
-  // tW[n]: chi punta al 2, se deve muovere su n, ha strategia vincente
   var zW = new Uint8Array(MAX + 1), tW = new Uint8Array(MAX + 1), computedTo = -1;
   function ensure(n){
     for (var m = computedTo + 1; m <= n; m++){
       if (m % 2 === 1 || m < 4){ zW[m] = 0; tW[m] = 0; continue; }
-      if (m === 4){ zW[m] = 1; tW[m] = 0; continue; } // 4 = 2 + 2 -> 0
+      if (m === 4){ zW[m] = 1; tW[m] = 0; continue; }
       var z = 0, t = 0;
       for (var q = 3; q <= m / 2; q += 2){
         if (!(isP[q] && isP[m - q])) continue;
@@ -431,7 +428,6 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     }
     if (n > computedTo) computedTo = n;
   }
-  // la mossa con differenza d è buona per il ruolo (0 = punta a 0, 1 = punta a 2)?
   function goodFor(role, d){
     if (d === 0) return role === 0;
     if (d === 2) return role === 1;
@@ -606,7 +602,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     G.history.push({ player: mover, n: n, p: p, q: q, d: d });
     $("hint").classList.add("hidden");
     if (d < 4){
-      var winner = d === 0 ? 0 : 1;   // 0 -> vince chi punta allo 0; 2 -> vince chi punta al 2
+      var winner = d === 0 ? 0 : 1;
       G.over = true; scores[winner]++;
       render(true);
       setTimeout(function(){ showEnd(winner, mover, n, p, q, d); }, 350);
