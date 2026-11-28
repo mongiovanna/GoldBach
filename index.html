@@ -106,6 +106,7 @@ select option{color:#1e1b4b}
 .switch .tx{font-size:.9rem}
 .switch .tx b{display:block}
 .switch .tx small{color:var(--muted)}
+.goalnote{margin-top:10px; font-size:.82rem; color:var(--muted); background:var(--surface-2); border-radius:12px; padding:8px 10px}
 
 .btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:15px 18px; border:0; border-radius:18px; font-size:1.05rem; font-weight:800; cursor:pointer; background:var(--grad-btn); color:#fff; box-shadow:0 10px 24px rgba(236,72,153,.35); transition:transform .1s, filter .2s; font-family:inherit}
 .btn:active{transform:scale(.97)}
@@ -119,7 +120,7 @@ button:focus-visible,select:focus-visible,input[type=text]:focus-visible{outline
 .pl{flex:1 1 0; min-width:0; padding:10px 12px; border-radius:18px; background:var(--surface); border:2px solid transparent; transition:.25s; display:flex; align-items:center; gap:8px}
 .pl .av{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; font-size:1.1rem; flex:0 0 auto; background:var(--surface-2)}
 .pl .nm{font-weight:800; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.pl .sc{font-size:.75rem; color:var(--muted)}
+.pl .sc{font-size:.75rem; color:var(--muted); white-space:nowrap}
 .pl .meta{min-width:0}
 .pl.on{border-color:var(--pink); background:var(--surface-2); box-shadow:0 0 0 4px rgba(244,114,182,.18)}
 .vs{align-self:center; font-weight:900; color:var(--muted); font-size:.8rem}
@@ -200,7 +201,6 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
 .rule p{margin:2px 0 0}
 .foot{margin-top:auto; padding-top:16px; text-align:center; color:var(--muted); font-size:.66rem; line-height:1.5; opacity:.75}
 
-/* Barra di navigazione: sempre orizzontale (griglia a 3 colonne) */
 .tabbar{position:relative; z-index:10; flex:0 0 auto; width:100%; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto; gap:4px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:var(--surface); border-top:1px solid var(--stroke); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px)}
 .tabbar > button{width:100%; min-width:0; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 4px; border:0; border-radius:14px; background:transparent; color:var(--muted); font-weight:700; font-size:.72rem; cursor:pointer; font-family:inherit; white-space:nowrap}
 .tabbar > button .i{display:block; font-size:1.3rem; line-height:1; transition:transform .2s}
@@ -226,7 +226,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
       <div class="card hero">
         <div class="big" aria-hidden="true">p+q</div>
         <h2>Il Gioco di Goldbach</h2>
-        <p class="formula">2k = p + q &nbsp;→&nbsp; tocca all'avversario con p − q</p>
+        <p class="formula">2k = p + q &nbsp;→&nbsp; si continua con p − q</p>
       </div>
 
       <form class="card" id="setup" novalidate>
@@ -238,11 +238,12 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
 
         <div class="grid2">
           <label class="field"><span id="lbl-n1">Il tuo nome</span><input type="text" id="name1" maxlength="20" placeholder="Tu" autocomplete="off"></label>
-          <label class="field hidden" id="wrap-n2"><span>Giocatore 2</span><input type="text" id="name2" maxlength="20" placeholder="Giocatore 2" autocomplete="off"></label>
+          <label class="field hidden" id="wrap-n2"><span>Giocatore 2 · obiettivo 2</span><input type="text" id="name2" maxlength="20" placeholder="Giocatore 2" autocomplete="off"></label>
           <label class="field" id="wrap-starter"><span>Chi comincia</span>
             <select id="starter"><option value="0">Comincio io</option><option value="1">Comincia l'App</option></select>
           </label>
         </div>
+        <div class="goalnote" id="goalnote">🎯 Tu devi arrivare a <b>0</b>, l'App deve arrivare a <b>2</b>.</div>
 
         <div id="cpu-opts">
           <div class="lbl">Livello dell'App</div>
@@ -337,17 +338,18 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
         <div class="rule"><div class="n">1</div><p>Ti viene dato un numero pari <b>2k</b> maggiore di 4. Scrivilo come somma di due primi <b>2k = p + q</b>: ti basta digitare <b>p</b> e <b>q</b>.</p></div>
         <div class="rule"><div class="n">2</div><p>I due primi sono dispari, quindi la loro differenza <b>2h = p − q</b> è ancora un numero pari. Con quel numero gioca l'avversario.</p></div>
         <div class="ex">22 = 17 + 5 → 17 − 5 = 12 → tocca all'avversario</div>
-        <div class="rule"><div class="n">3</div><p>Si gioca a turno con numeri sempre più piccoli fino ad arrivare a <b>0</b> o a <b>2</b>.</p></div>
-        <div class="ex" style="color:var(--ok)">✅ Vinci se arrivi a 0 (due primi uguali, es. 22 = 11 + 11)</div>
-        <div class="ex" style="color:var(--ko)">❌ Perdi se ti tocca giocare con 2</div>
+        <div class="rule"><div class="n">3</div><p>Si gioca a turno con numeri sempre più piccoli fino ad arrivare a <b>0</b> o a <b>2</b>, chiunque abbia fatto l'ultima mossa.</p></div>
+        <div class="ex" style="color:var(--ok)">✅ Vinci se si arriva a 0</div>
+        <div class="ex" style="color:var(--ko)">❌ Perdi se si arriva a 2 (vince l'App)</div>
+        <p>Nella partita a due giocatori il <b>Giocatore 1</b> punta allo <b>0</b> e il <b>Giocatore 2</b> punta al <b>2</b>.</p>
       </div>
       <div class="card">
         <h2>⚠️ Le scelte contano!</h2>
         <p>Spesso ci sono più possibilità e non portano tutte allo stesso finale. Con 22:</p>
         <ul>
-          <li><b>17 + 5</b> → l'avversario gioca 12 = 7 + 5 → a te resta 2: <b>perdi</b>.</li>
-          <li><b>19 + 3</b> → l'avversario ha 16: con 13 + 3 vinci con 10 = 5 + 5; con 11 + 5 vinci con 6 = 3 + 3.</li>
-          <li><b>11 + 11</b> → differenza 0: <b>vinci subito</b>!</li>
+          <li><b>17 + 5</b> → l'App gioca 12 = 7 + 5 → si arriva a 2: <b>perdi</b>.</li>
+          <li><b>19 + 3</b> → l'App ha 16: se sceglie 13 + 3 vinci con 10 = 5 + 5; se sceglie 11 + 5 vinci con 6 = 3 + 3.</li>
+          <li><b>11 + 11</b> → si arriva subito a 0: <b>vinci alla prima mossa</b>!</li>
         </ul>
         <p>L'abilità sta nello scegliere i primi giusti, pensando ai numeri con cui costringerai l'avversario a giocare.</p>
         <p>Se hai ancora dubbi, fai prima una <b>partita di prova</b> e poi gioca sul serio. <b>Buon divertimento!</b></p>
@@ -398,6 +400,9 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
   var root = document.getElementById("gb");
   function $(id){ return document.getElementById(id); }
 
+  /* ---------- Matematica ----------
+     Giocatore 0 (tu / Giocatore 1) punta allo 0, giocatore 1 (App / Giocatore 2) punta al 2.
+     La partita finisce quando la differenza vale 0 o 2, chiunque abbia mosso. */
   var MAX = 10000;
   var isP = new Uint8Array(MAX + 1);
   (function(){
@@ -405,18 +410,34 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     for (i = 2; i <= MAX; i++) isP[i] = 1;
     for (i = 2; i * i <= MAX; i++) if (isP[i]) for (j = i * i; j <= MAX; j += i) isP[j] = 0;
   })();
-  var winA = new Uint8Array(MAX + 1), computedTo = -1;
+  // zW[n]: chi punta allo 0, se deve muovere su n, ha strategia vincente
+  // tW[n]: chi punta al 2, se deve muovere su n, ha strategia vincente
+  var zW = new Uint8Array(MAX + 1), tW = new Uint8Array(MAX + 1), computedTo = -1;
   function ensure(n){
     for (var m = computedTo + 1; m <= n; m++){
-      if (m % 2 === 1 || m < 4){ winA[m] = 0; continue; }
-      if (m === 4){ winA[m] = 1; continue; }
-      var w = 0;
-      for (var q = 3; q <= m / 2; q += 2) if (isP[q] && isP[m - q] && !winA[m - 2 * q]){ w = 1; break; }
-      winA[m] = w;
+      if (m % 2 === 1 || m < 4){ zW[m] = 0; tW[m] = 0; continue; }
+      if (m === 4){ zW[m] = 1; tW[m] = 0; continue; } // 4 = 2 + 2 -> 0
+      var z = 0, t = 0;
+      for (var q = 3; q <= m / 2; q += 2){
+        if (!(isP[q] && isP[m - q])) continue;
+        var d = m - 2 * q;
+        if (d === 0) z = 1;
+        else if (d === 2) t = 1;
+        else { if (!tW[d]) z = 1; if (!zW[d]) t = 1; }
+        if (z && t) break;
+      }
+      zW[m] = z; tW[m] = t;
     }
     if (n > computedTo) computedTo = n;
   }
-  function isWin(n){ if (n < 4) return false; ensure(n); return winA[n] === 1; }
+  // la mossa con differenza d è buona per il ruolo (0 = punta a 0, 1 = punta a 2)?
+  function goodFor(role, d){
+    if (d === 0) return role === 0;
+    if (d === 2) return role === 1;
+    ensure(d);
+    return role === 0 ? !tW[d] : !zW[d];
+  }
+  function roleWins(role, n){ ensure(n); return role === 0 ? zW[n] === 1 : tW[n] === 1; }
   function pairs(n){
     if (n === 4) return [[2, 2]];
     var r = [];
@@ -458,12 +479,15 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     var cpu = radio("mode") === "cpu";
     $("wrap-n2").classList.toggle("hidden", cpu);
     $("cpu-opts").classList.toggle("hidden", !cpu);
-    $("lbl-n1").textContent = cpu ? "Il tuo nome" : "Giocatore 1";
+    $("lbl-n1").textContent = cpu ? "Il tuo nome" : "Giocatore 1 · obiettivo 0";
     $("name1").placeholder = cpu ? "Tu" : "Giocatore 1";
     var st = $("starter"), v = st.value;
     st.options[0].text = cpu ? "Comincio io" : "Giocatore 1";
     st.options[1].text = cpu ? "Comincia l'App" : "Giocatore 2";
     st.value = v;
+    $("goalnote").innerHTML = cpu
+      ? "🎯 Tu devi arrivare a <b>0</b>, l'App deve arrivare a <b>2</b>."
+      : "🎯 Il Giocatore 1 deve arrivare a <b>0</b>, il Giocatore 2 deve arrivare a <b>2</b>.";
     var manual = radio("startmode") === "manual";
     $("wrap-manual").classList.toggle("hidden", !manual);
     $("wrap-range").classList.toggle("hidden", manual);
@@ -522,6 +546,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
 
   function setMsg(t, cls){ var m = $("msg"); m.textContent = t; m.className = "toast" + (cls ? " " + cls : ""); }
   function human(){ return G && !G.over && !(S.cpu && G.turn === 1); }
+  function goal(i){ return i === 0 ? "0" : "2"; }
 
   function renderSlots(){
     ["p", "q"].forEach(function(k){
@@ -538,13 +563,13 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     $("eqN").textContent = String(G.n);
     for (var i = 0; i < 2; i++){
       $("pl" + i).classList.toggle("on", !G.over && G.turn === i);
-      $("pl" + i + "s").textContent = "🏆 " + scores[i];
+      $("pl" + i + "s").textContent = "🎯 " + goal(i) + " · 🏆 " + scores[i];
     }
     var t = $("turn"); t.classList.remove("dots");
     if (G.over) t.textContent = "Partita terminata";
     else if (S.cpu && G.turn === 1){ t.textContent = "🤖 L'App sta pensando"; t.classList.add("dots"); }
-    else if (S.cpu) t.textContent = "Tocca a te! Scomponi " + G.n;
-    else t.textContent = "Tocca a " + S.names[G.turn] + "! Scomponi " + G.n;
+    else if (S.cpu) t.textContent = "Tocca a te! Scomponi " + G.n + " · punta allo 0";
+    else t.textContent = "Tocca a " + S.names[G.turn] + "! Scomponi " + G.n + " · punta " + (G.turn === 0 ? "allo 0" : "al 2");
 
     var h = human();
     $("moveArea").classList.toggle("hidden", G.over);
@@ -576,29 +601,30 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
 
   function applyMove(p, q){
     if (p < q){ var t = p; p = q; q = t; }
-    var mover = G.turn, other = 1 - mover, n = G.n, d = p - q;
+    var mover = G.turn, n = G.n, d = p - q;
     G.history.push({ player: mover, n: n, p: p, q: q, d: d });
     $("hint").classList.add("hidden");
     if (d < 4){
-      G.over = true; scores[mover]++;
+      var winner = d === 0 ? 0 : 1;   // 0 -> vince chi punta allo 0; 2 -> vince chi punta al 2
+      G.over = true; scores[winner]++;
       render(true);
-      setTimeout(function(){ showEnd(mover, other, n, p, q, d); }, 350);
+      setTimeout(function(){ showEnd(winner, mover, n, p, q, d); }, 350);
     } else {
-      G.n = d; G.turn = other;
+      G.n = d; G.turn = 1 - mover;
       render(true);
       maybeCpu();
     }
   }
 
-  function showEnd(mover, other, n, p, q, d){
-    var good = !S.cpu || mover === 0;
-    $("endEmo").textContent = S.cpu ? (mover === 0 ? "🏆" : "🤖") : "🏆";
-    $("endTitle").textContent = S.cpu ? (mover === 0 ? "Hai vinto!" : "Ha vinto l'App!") : "Vince " + S.names[mover] + "!";
-    $("endText").textContent = n + " = " + p + " + " + q + ": " + (d === 0
-      ? "la differenza è 0, quindi " + S.names[mover] + " vince."
-      : "la differenza è 2 e " + S.names[other] + " non può scomporre il 2.");
+  function showEnd(winner, mover, n, p, q, d){
+    var good = !S.cpu || winner === 0;
+    $("endEmo").textContent = S.cpu ? (winner === 0 ? "🏆" : "🤖") : "🏆";
+    $("endTitle").textContent = S.cpu ? (winner === 0 ? "Hai vinto!" : "Ha vinto l'App!") : "Vince " + S.names[winner] + "!";
+    $("endText").textContent = S.names[mover] + " ha giocato " + n + " = " + p + " + " + q + ": si arriva a " + d + ", " +
+      (d === 0 ? "l'obiettivo di " + S.names[0] + "." : "l'obiettivo di " + S.names[1] + ".");
+    var zeroWinsPerfect = (S.starter === 0) ? roleWins(0, G.start) : !roleWins(1, G.start);
     $("endAnalysis").textContent = S.prova
-      ? "Analisi: partendo da " + G.start + ", chi ha iniziato (" + S.names[S.starter] + ") " + (isWin(G.start) ? "aveva una strategia vincente." : "non aveva una strategia vincente contro un avversario perfetto.")
+      ? "Analisi: partendo da " + G.start + " con prima mossa di " + S.names[S.starter] + ", giocando sempre al meglio vincerebbe " + (zeroWinsPerfect ? S.names[0] + " (obiettivo 0)." : S.names[1] + " (obiettivo 2).")
       : "";
     $("overlay").classList.remove("hidden");
     if (good) confetti();
@@ -626,9 +652,12 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
     cpuTimer = setTimeout(function(){
       if (G.over || G.turn !== 1) return;
       var n = G.n, ps = pairs(n);
-      var good = ps.filter(function(x){ return !isWin(x[0] - x[1]); });
+      var good = ps.filter(function(x){ return goodFor(1, x[0] - x[1]); });
+      var notZero = ps.filter(function(x){ return x[0] !== x[1]; });
       var prob = S.level === "hard" ? 1 : S.level === "medium" ? 0.6 : 0;
-      var ch = (good.length && Math.random() < prob) ? pick(good) : pick(ps);
+      var ch;
+      if (good.length && Math.random() < prob) ch = pick(good);
+      else ch = pick(S.level === "easy" || !notZero.length ? ps : notZero);
       setMsg("🤖 L'App ha giocato " + n + " = " + ch[0] + " + " + ch[1] + "  →  " + (ch[0] - ch[1]), "info");
       applyMove(ch[0], ch[1]);
     }, 1100);
@@ -682,10 +711,10 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
 
   $("btnHint").addEventListener("click", function(){
     if (!human()) return;
-    var n = G.n, ps = pairs(n), box = $("hintPairs"), ng = 0;
+    var role = G.turn, n = G.n, ps = pairs(n), box = $("hintPairs"), ng = 0;
     box.textContent = "";
     ps.forEach(function(x){
-      var d = x[0] - x[1], good = !isWin(d); if (good) ng++;
+      var d = x[0] - x[1], good = goodFor(role, d); if (good) ng++;
       var b = document.createElement("button");
       b.type = "button"; b.className = "pair " + (good ? "good" : "bad");
       b.textContent = x[0] + " + " + x[1] + " → " + d + (good ? " ✓" : " ✗");
@@ -694,7 +723,7 @@ details summary{cursor:pointer; font-weight:800; color:var(--pink); padding:4px 
       box.appendChild(b);
     });
     $("hintTitle").textContent = "💡 " + n + " si scrive in " + ps.length + (ps.length === 1 ? " modo. " : " modi. ") +
-      (ng ? "In verde le " + ng + " mosse vincenti (se poi continui a giocare bene)." : "Nessuna mossa è sicura: spera in un errore dell'avversario!") + " Tocca una coppia per inserirla.";
+      (ng ? "In verde le " + ng + " mosse vincenti per chi punta " + (role === 0 ? "allo 0" : "al 2") + " (se poi continui a giocare bene)." : "Nessuna mossa è sicura: spera in un errore dell'avversario!") + " Tocca una coppia per inserirla.";
     $("hint").classList.remove("hidden");
   });
 
